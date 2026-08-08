@@ -309,6 +309,7 @@
             <form id="addItemForm" class="space-y-5">
                 <h4 id="formTitle" class="font-bold text-slate-800 border-b pb-2">Add New Product</h4>
                 <input type="hidden" id="editingItemId">
+                <input type="hidden" id="itemImageUrl"> <!-- Holds the final uploaded image URL -->
                 
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Item Name</label>
@@ -341,8 +342,11 @@
                     </datalist>
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Image URL <span id="imageHint" class="text-slate-400 font-normal">(Link from Imgur/Google Drive)</span></label>
-                    <input type="url" id="itemImage" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="https://i.imgur.com/example.jpg">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Upload High-Res Image</label>
+                    <input type="file" id="itemImageFile" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 transition cursor-pointer">
+                    <div id="imagePreviewContainer" class="mt-3 hidden">
+                        <img id="imagePreview" src="" alt="Image Preview" class="w-full h-32 object-cover rounded-xl border border-slate-200">
+                    </div>
                 </div>
                 <div class="flex gap-3">
                     <button type="submit" id="submitBtn" class="flex-1 bg-[#D4A017] hover:bg-[#B8860B] text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-amber-100"><i class="fas fa-plus"></i> Publish to Catalog</button>
@@ -661,10 +665,13 @@
 
     <script>
         // =========================================
-        // GLOBAL CLOUD SYNC CONFIGURATION
+        // CLOUD & IMAGE HOSTING CONFIGURATION
         // =========================================
         const HARDCODED_BIN_ID = "6a77abf0f5f4af5e29fcbfcd"; 
-        const HARDCODED_API_KEY = "$2a$10$4ByhLXp0MTRsCPjYMckeguP7by2is5g45APAi/a/joiw4CRt7Zjvi"; 
+        const HARDCODED_API_KEY = "$2a$10$4ByhLXp0MTRsCPjYMckeguP7by2is5g45APAi/a/joiw4CRt7Zjvi";
+        
+        // YOUR IMGBB API KEY IS ENTERED BELOW!
+        const IMGBB_API_KEY = "e20c7a8c46b6a987c7385e15087c61a4"; 
 
         let cloudConfig = { binId: HARDCODED_BIN_ID, apiKey: HARDCODED_API_KEY };
 
@@ -695,6 +702,33 @@
                 return res.ok;
             } catch (e) {
                 return false;
+            }
+        }
+
+        // Function to upload high-res images to ImgBB
+        async function uploadImageToImgBB(file) {
+            if (IMGBB_API_KEY === "PASTE_YOUR_IMGBB_API_KEY_HERE") {
+                showToast("ImgBB API Key missing! Image not uploaded.");
+                return null;
+            }
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    return data.data.url; // Return the high-res image URL
+                } else {
+                    showToast("Image upload failed.");
+                    return null;
+                }
+            } catch (e) {
+                showToast("Network error uploading image.");
+                return null;
             }
         }
 
@@ -1029,12 +1063,16 @@
             document.getElementById('itemCategory').value = item.category;
             document.getElementById('itemPrice').value = item.price;
             document.getElementById('itemQty').value = item.qty;
-            document.getElementById('itemImage').value = item.image;
+            document.getElementById('itemImageUrl').value = item.image; // Set existing URL
+            
+            // Show preview
+            document.getElementById('imagePreview').src = item.image;
+            document.getElementById('imagePreviewContainer').classList.remove('hidden');
 
             document.getElementById('formTitle').innerText = "Edit Product";
             document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Update Product';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
-            document.getElementById('itemImage').required = false;
+            document.getElementById('itemImageFile').required = false; // Not required on edit
             
             document.getElementById('addItemForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -1042,10 +1080,12 @@
         function cancelEdit() {
             document.getElementById('addItemForm').reset();
             document.getElementById('editingItemId').value = '';
+            document.getElementById('itemImageUrl').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
             document.getElementById('formTitle').innerText = "Add New Product";
             document.getElementById('submitBtn').innerHTML = '<i class="fas fa-plus"></i> Publish to Catalog';
             document.getElementById('cancelEditBtn').classList.add('hidden');
-            document.getElementById('itemImage').required = true;
+            document.getElementById('itemImageFile').required = true;
         }
 
         async function resetCatalog() {
@@ -1059,6 +1099,19 @@
             }
         }
 
+        // Handle Image File Selection
+        document.getElementById('itemImageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('imagePreview').src = event.target.result;
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
         document.getElementById('addItemForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const id = document.getElementById('editingItemId').value;
@@ -1067,7 +1120,26 @@
             const category = document.getElementById('itemCategory').value;
             const price = document.getElementById('itemPrice').value;
             const qty = document.getElementById('itemQty').value;
-            const imageUrl = document.getElementById('itemImage').value.trim();
+            const imageFile = document.getElementById('itemImageFile').files[0];
+            let currentImageUrl = document.getElementById('itemImageUrl').value;
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+            // If a new file is selected, upload it to ImgBB
+            if (imageFile) {
+                showToast("Uploading high-res image...");
+                const uploadedUrl = await uploadImageToImgBB(imageFile);
+                if (uploadedUrl) {
+                    currentImageUrl = uploadedUrl;
+                    showToast("Image uploaded successfully!");
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-plus"></i> Publish to Catalog';
+                    return; // Stop if upload fails
+                }
+            }
 
             let items = await getItems();
 
@@ -1079,7 +1151,7 @@
                     items[index].category = category;
                     items[index].price = price;
                     items[index].qty = qty;
-                    if (imageUrl) items[index].image = imageUrl;
+                    if (currentImageUrl) items[index].image = currentImageUrl;
 
                     const success = await saveItems(items);
                     if (success) {
@@ -1091,14 +1163,16 @@
                     }
                 }
             } else {
-                if (!imageUrl) {
-                    showToast("Please paste an Image URL.");
+                if (!currentImageUrl) {
+                    showToast("Please select an image to upload.");
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-plus"></i> Publish to Catalog';
                     return;
                 }
                 const newItem = {
                     id: 'item_' + Date.now(),
                     name, desc, category, price, qty,
-                    image: imageUrl
+                    image: currentImageUrl
                 };
                 items.unshift(newItem);
                 const success = await saveItems(items);
@@ -1111,6 +1185,9 @@
                     navigateTo('catalog');
                 }
             }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-plus"></i> Publish to Catalog';
         });
 
         async function updateQrCode() {
