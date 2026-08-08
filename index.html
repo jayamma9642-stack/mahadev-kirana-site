@@ -80,7 +80,7 @@
         .page.active { display: block; }
         @keyframes fadeInPage { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Hero & Animations - Fixed Text Reveal */
+        /* Hero & Animations */
         .hero-reveal { 
             overflow: visible; 
             padding-bottom: 0.5rem; 
@@ -419,7 +419,7 @@
          ========================================= -->
     <div id="page-home" class="page active">
         <section class="text-slate-900 py-16 lg:py-32 relative">
-            <div class="max-w-screen-2xl mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center relative z-10">
+            <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center relative z-10">
                 
                 <!-- Text Content -->
                 <div class="text-center lg:text-left relative z-20">
@@ -441,18 +441,18 @@
                     </div>
                 </div>
                 
-                <!-- Floating Images Grid -->
-                <div class="mt-16 lg:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full relative z-10">
+                <!-- Floating Images Grid - Added justify-items-center and max-w-sm for perfect mobile centering -->
+                <div class="mt-16 lg:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full relative z-10 justify-items-center">
                     <!-- Image 1: Shop Exterior Main -->
-                    <div class="tilt-card shiny-wipe float-anim-1 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100">
+                    <div class="tilt-card shiny-wipe float-anim-1 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm">
                         <img src="https://z-cdn-media.chatglm.cn/files/2c54fbd6-09de-47b9-a931-14381b59e763.png?auth_key=1886210221-8b29dac6f6324125af77c99445740814-0-b7208f69fb855bbabde76904827cfc72" class="w-full h-full object-contain hq-image" alt="Mahadev Kirana Shop" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Shop+Exterior';">
                     </div>
                     <!-- Image 2: Street View / Orange Building -->
-                    <div class="tilt-card shiny-wipe float-anim-2 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 sm:mt-8">
+                    <div class="tilt-card shiny-wipe float-anim-2 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm sm:mt-8">
                         <img src="https://z-cdn-media.chatglm.cn/files/bed99685-e44d-4b7b-8c2a-aa11628c7817.png?auth_key=1886210221-dedad3e32a934b88b92c90e28f7fdc26-0-e54d0df30f287f1cb41b1ef097a71300" class="w-full h-full object-contain hq-image" alt="Shop Street View" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Street+View';">
                     </div>
                     <!-- Image 3: Cold Drink Fridge -->
-                    <div class="tilt-card shiny-wipe float-anim-3 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 sm:col-span-2 lg:col-span-1 sm:mx-auto sm:w-[80%] lg:w-full">
+                    <div class="tilt-card shiny-wipe float-anim-3 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm">
                         <img src="https://z-cdn-media.chatglm.cn/files/1786ed71-70ab-4aee-bfab-3c5694b0c59f.png?auth_key=1886210221-4aaa3264bba74e8089e1bdd1d623ceae-0-879929ae3fad3a8269d9bf773a6d250d" class="w-full h-full object-contain hq-image" alt="Cold Drinks Fridge" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Cold+Drinks';">
                     </div>
                 </div>
@@ -461,7 +461,7 @@
 
         <!-- Pay Online Section -->
         <section class="py-16 bg-white/60 backdrop-blur-md border-y border-slate-100">
-            <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
                 <div class="inline-block bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-4">Pay Online</div>
                 <h2 class="text-3xl lg:text-4xl font-bold mb-4">Scan & Pay with <span class="text-[#D4A017]">UPI</span></h2>
                 <p class="text-slate-500 mb-8 max-w-md mx-auto">Use any UPI app (Google Pay, PhonePe, Paytm) to scan this QR code for instant payments.</p>
@@ -475,11 +475,11 @@
         </section>
 
         <section class="py-12 md:py-20 bg-transparent">
-            <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
                 <h2 class="text-3xl lg:text-4xl font-bold mb-2" data-aos="fade-up">Why Choose <span class="text-[#D4A017]">Us?</span></h2>
                 <p class="text-slate-500 mb-12" data-aos="fade-up" data-aos-delay="100">Serving our community with trust and quality for years.</p>
                 <div class="grid md:grid-cols-3 gap-8">
-                    <!-- Badge 1 - Added blazing border glow effect on hover -->
+                    <!-- Badge 1 -->
                     <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-[#D4A017] hover:shadow-[0_0_30px_rgba(212,160,23,0.3)] transition-all duration-300" data-aos="zoom-in">
                         <div class="relative z-10">
                             <div class="w-14 h-14 bg-[#D4A017] rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-tags"></i></div>
@@ -499,7 +499,7 @@
                     <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-slate-900 hover:shadow-[0_0_30px_rgba(28,25,23,0.3)] transition-all duration-300" data-aos="zoom-in" data-aos-delay="300">
                         <div class="relative z-10">
                             <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-headset"></i></div>
-                            <h3 class="text-xl font-bold mb-2">Quick WhatsApp Inquiry</h3>
+                            <h3 class="text-xl font-bold mb-2">Quick WhatsApp inquiry</h3>
                             <p class="text-slate-500 text-sm">Got a question about stock? Message us directly and get an instant reply.</p>
                         </div>
                     </div>
@@ -529,7 +529,7 @@
          ========================================= -->
     <div id="page-visit" class="page">
         <section class="py-12 md:py-20 bg-transparent">
-            <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center">
                 <div data-aos="fade-right">
                     <span class="inline-block bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-4">Visit Our Store</span>
                     <h2 class="text-3xl lg:text-5xl font-bold mb-4">Find Us in the <span class="text-[#D4A017]">Market</span></h2>
@@ -537,7 +537,8 @@
                     <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-slate-100 mb-6">
                         <div class="flex items-start gap-4">
                             <div class="w-12 h-12 bg-[#D4A017] rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-map-marker-alt text-xl"></i></div>
-                            <div><h4 class="font-bold text-slate-800 mb-1">Shop Location</h4><p class="text-slate-500 text-sm">Main Market Road, Near Bus Stand, Your City, 123456</p></div>
+                            <!-- Updated Shop Location Text -->
+                            <div><h4 class="font-bold text-slate-800 mb-1">Shop Location</h4><p class="text-slate-500 text-sm">Aditya classes, branch 1st, near Sri Ram colony, Bhumihar colony, New Shastri Nagar, Muzaffarpur, Bihar 842001</p></div>
                         </div>
                     </div>
                     <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-slate-100">
@@ -566,7 +567,7 @@
          ========================================= -->
     <div id="page-reviews" class="page">
         <section class="py-12 md:py-20 bg-transparent">
-            <div class="max-w-5xl mx-auto px-6">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
                 <div class="text-center mb-12" data-aos="fade-up">
                     <h2 class="text-3xl lg:text-5xl font-bold mb-2">Customer <span class="text-[#D4A017]">Reviews</span></h2>
                     <p class="text-slate-500">Read what our loyal customers have to say about us.</p>
@@ -580,7 +581,8 @@
                         </div>
                         <p class="text-slate-500 mt-2 text-sm">Based on Google Reviews</p>
                     </div>
-                    <a href="https://search.google.com/local/writereview?place_id=YOUR_PLACE_ID" target="_blank" class="bg-white border-2 border-slate-200 hover:border-[#D4A017] hover:bg-amber-50 text-slate-800 font-bold px-6 py-3 rounded-xl transition flex items-center gap-3 shadow-sm">
+                    <!-- Updated Google Review Link to working search link -->
+                    <a href="https://www.google.com/maps/search/?api=1&query=Mahadev+Kirana+General+Store+Muzaffarpur+Bihar" target="_blank" class="bg-white border-2 border-slate-200 hover:border-[#D4A017] hover:bg-amber-50 text-slate-800 font-bold px-6 py-3 rounded-xl transition flex items-center gap-3 shadow-sm">
                         <i class="fab fa-google text-[#D4A017] text-xl"></i> Leave a Review on Google
                     </a>
                 </div>
@@ -616,7 +618,7 @@
 
     <!-- Footer -->
     <footer class="bg-slate-900 text-white pt-16 pb-8">
-        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 mb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-3 gap-12 mb-12">
             <div>
                 <div class="flex items-center space-x-3 mb-4">
                     <div class="w-10 h-10 bg-[#D4A017] rounded-xl flex items-center justify-center text-slate-900 text-xl"><i class="fas fa-store"></i></div>
@@ -855,7 +857,6 @@
                 
                 const itemInquiryLink = `${waLink}%0A-${encodeURIComponent(item.name)} (${item.price})`;
                 
-                // Added 'blazing-shine' class to the image wrapper. This applies the fresh blazing effect automatically to all items, including new ones.
                 card.innerHTML = `
                     <div class="product-img-wrap blazing-shine">
                         <img src="${item.image}" alt="${item.name}" class="hq-image" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f1f5f9/78716c?text=Image+Not+Found';">
