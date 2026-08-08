@@ -363,12 +363,12 @@
             <!-- Cloud Sync Settings (Global Update) -->
             <div class="pt-6 border-t border-slate-100 space-y-4">
                 <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-cloud-arrow-up text-blue-500"></i> Global Cloud Sync</h4>
-                <p class="text-xs text-slate-500">To make updates visible on ALL devices globally, enter your JSONBin details. (See setup instructions in chat)</p>
+                <p class="text-xs text-slate-500">Enter your JSONBin <b>X-Master-Key</b>. The system will automatically create the database for you and sync data across all devices globally.</p>
                 <div class="space-y-3">
-                    <input type="text" id="cloudBinId" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="JSONBin Bin ID">
-                    <input type="text" id="cloudApiKey" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="JSONBin X-Master-Key">
-                    <button onclick="saveCloudConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-link"></i> Enable Global Sync</button>
+                    <input type="text" id="cloudApiKey" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="Paste JSONBin X-Master-Key here">
+                    <button onclick="setupCloudSync()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-link"></i> Setup & Enable Cloud Sync</button>
                 </div>
+                <div id="cloudStatus" class="text-xs text-slate-400 text-center"></div>
             </div>
 
             <!-- Manage Live Items -->
@@ -727,7 +727,60 @@
         // =========================================
         // CLOUD SYNC CONFIGURATION (JSONBin.io)
         // =========================================
-        const cloudConfig = JSON.parse(localStorage.getItem('cloudConfig')) || null;
+        let cloudConfig = JSON.parse(localStorage.getItem('cloudConfig')) || null;
+
+        async function setupCloudSync() {
+            const apiKey = document.getElementById('cloudApiKey').value.trim();
+            if (!apiKey) {
+                showToast("Please enter your JSONBin API Key.");
+                return;
+            }
+            
+            document.getElementById('cloudStatus').innerText = "Creating cloud database...";
+            showToast("Setting up Cloud Sync...");
+
+            try {
+                // Automatically create a bin using the provided API key
+                const res = await fetch('https://api.jsonbin.io/v3/b', {
+                    method: 'POST',
+                    headers: {
+                        'X-Master-Key': apiKey,
+                        'Content-Type': 'application/json',
+                        'X-Bin-Name': 'MahadevKiranaDatabase'
+                    },
+                    body: JSON.stringify({}) // Create empty bin
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    document.getElementById('cloudStatus').innerText = "Error: " + (errorData.message || "Invalid API Key or network issue.");
+                    showToast("Setup failed. Check API Key.");
+                    return;
+                }
+
+                const data = await res.json();
+                const binId = data.metadata.id;
+
+                // Save both Bin ID and API Key to local storage
+                localStorage.setItem('cloudConfig', JSON.stringify({ binId, apiKey }));
+                cloudConfig = { binId, apiKey };
+
+                document.getElementById('cloudStatus').innerText = "Cloud Sync Enabled! Database ID: " + binId;
+                showToast("Cloud database created successfully! Syncing data...");
+
+                // Push initial data to the new cloud bin
+                const items = getLocalItems();
+                const upiId = localStorage.getItem('mahadevUpi') || 'mahadev@upi';
+                await pushCloudData({ items, upiId });
+
+                setTimeout(() => location.reload(), 2500);
+
+            } catch (e) {
+                console.error("Setup error:", e);
+                document.getElementById('cloudStatus').innerText = "Network error. Please try again.";
+                showToast("Network error during setup.");
+            }
+        }
 
         async function fetchCloudData() {
             if (!cloudConfig || !cloudConfig.binId || !cloudConfig.apiKey) return null;
@@ -759,18 +812,6 @@
                 console.error("Cloud push error:", e);
                 return false;
             }
-        }
-
-        function saveCloudConfig() {
-            const binId = document.getElementById('cloudBinId').value.trim();
-            const apiKey = document.getElementById('cloudApiKey').value.trim();
-            if (binId === '' || apiKey === '') {
-                showToast("Please enter both Bin ID and API Key.");
-                return;
-            }
-            localStorage.setItem('cloudConfig', JSON.stringify({ binId, apiKey }));
-            showToast("Cloud Sync Enabled! Reloading to fetch global data...");
-            setTimeout(() => location.reload(), 2000);
         }
 
         // =========================================
@@ -1153,8 +1194,8 @@
         // Initial Load
         async function init() {
             if (cloudConfig) {
-                document.getElementById('cloudBinId').value = cloudConfig.binId;
                 document.getElementById('cloudApiKey').value = cloudConfig.apiKey;
+                document.getElementById('cloudStatus').innerText = "Cloud Sync is ENABLED. Database ID: " + cloudConfig.binId;
             }
             await renderCategories();
             await renderProducts('all');
