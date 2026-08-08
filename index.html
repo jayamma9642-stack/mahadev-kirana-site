@@ -341,8 +341,8 @@
                     </datalist>
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Upload Image <span id="imageHint" class="text-slate-400 font-normal">(Leave empty to keep old image)</span></label>
-                    <input type="file" id="itemImage" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 transition cursor-pointer">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Image URL <span id="imageHint" class="text-slate-400 font-normal">(Link from Imgur/Google Drive)</span></label>
+                    <input type="url" id="itemImage" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="https://i.imgur.com/example.jpg">
                 </div>
                 <div class="flex gap-3">
                     <button type="submit" id="submitBtn" class="flex-1 bg-[#D4A017] hover:bg-[#B8860B] text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-amber-100"><i class="fas fa-plus"></i> Publish to Catalog</button>
@@ -369,6 +369,11 @@
             <!-- Manage Live Items -->
             <div class="pt-6 border-t border-slate-100">
                 <h4 class="font-bold text-slate-800 mb-4">Manage Items (Edit / Delete)</h4>
+                <!-- Backend Search Bar -->
+                <div class="relative mb-4">
+                    <input type="text" id="adminSearchInput" class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition text-sm" placeholder="Search items to edit...">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                </div>
                 <div id="manageItems" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
             </div>
 
@@ -518,6 +523,15 @@
                     <h2 class="text-3xl lg:text-5xl font-bold mb-2">Our <span class="text-[#D4A017]">Catalog</span></h2>
                     <p class="text-slate-500">Live stock and prices. Updated regularly by the owner.</p>
                 </div>
+
+                <!-- Frontend Search Bar -->
+                <div class="flex justify-center mb-6">
+                    <div class="relative w-full max-w-md">
+                        <input type="text" id="searchInput" class="w-full pl-10 pr-4 py-3 rounded-xl bg-white/90 border border-slate-200 focus:outline-none focus:border-[#D4A017] transition shadow-sm" placeholder="Search for products...">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                </div>
+
                 <div id="categoryFilters" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10" data-aos="fade-up" data-aos-delay="100"></div>
                 <div id="productGrid" class="catalog-grid"></div>
             </div>
@@ -597,7 +611,7 @@
                         <p class="text-slate-600 text-sm leading-relaxed">"Best kirana store in the area. The owner is very polite and always has fresh stock. The website makes it so easy to check prices before going to the shop!"</p>
                     </div>
 
-                    <div class="bg-white/90 backdrop-blur-md border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-101 rounded-2xl p-6 shadow-sm hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="100">
                         <div class="flex items-center gap-4 mb-4">
                             <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 font-bold text-lg">P</div>
                             <div>
@@ -649,7 +663,6 @@
         // =========================================
         // GLOBAL CLOUD SYNC CONFIGURATION
         // =========================================
-        // YOUR BIN ID AND API KEY ARE PERMANENTLY ENTERED BELOW!
         const HARDCODED_BIN_ID = "6a77abf0f5f4af5e29fcbfcd"; 
         const HARDCODED_API_KEY = "$2a$10$4ByhLXp0MTRsCPjYMckeguP7by2is5g45APAi/a/joiw4CRt7Zjvi"; 
 
@@ -810,6 +823,8 @@
         ];
 
         let currentFilter = 'all';
+        let currentSearch = '';
+        let adminSearch = '';
 
         function getLocalItems() {
             try {
@@ -840,13 +855,24 @@
         }
 
         async function saveItems(items) {
-            localStorage.setItem('mahadevCatalog', JSON.stringify(items));
+            try {
+                localStorage.setItem('mahadevCatalog', JSON.stringify(items));
+            } catch (e) {
+                showToast("Local Storage Full! Image URL might be too long.");
+                return false;
+            }
+            
             if (cloudConfig) {
                 showToast("Syncing to cloud...");
                 const cloudData = await fetchCloudData();
                 const currentUpi = cloudData && cloudData.record && cloudData.record.upiId ? cloudData.record.upiId : (localStorage.getItem('mahadevUpi') || 'mahadev@upi');
-                await pushCloudData({ items: items, upiId: currentUpi });
+                const success = await pushCloudData({ items: items, upiId: currentUpi });
+                if (!success) {
+                    showToast("Cloud Sync Failed! Data might exceed 100KB limit.");
+                    return false;
+                }
             }
+            return true;
         }
 
         async function renderCategories() {
@@ -875,23 +901,33 @@
                     this.classList.add('active', 'bg-slate-900', 'text-white');
                     this.classList.remove('bg-white/90', 'backdrop-blur', 'text-slate-700');
                     currentFilter = this.getAttribute('data-filter');
-                    renderProducts(currentFilter);
+                    renderProducts();
                 });
 
                 filterContainer.appendChild(btn);
             });
         }
 
-        async function renderProducts(filter = 'all') {
-            currentFilter = filter;
+        async function renderProducts() {
             const items = await getItems();
             const grid = document.getElementById('productGrid');
             grid.innerHTML = '';
             
-            const filteredItems = filter === 'all' ? items : items.filter(item => item.category === filter);
+            let filteredItems = items;
+            if (currentFilter !== 'all') {
+                filteredItems = filteredItems.filter(item => item.category === currentFilter);
+            }
+            if (currentSearch !== '') {
+                const searchLower = currentSearch.toLowerCase();
+                filteredItems = filteredItems.filter(item => 
+                    item.name.toLowerCase().includes(searchLower) || 
+                    item.category.toLowerCase().includes(searchLower) ||
+                    item.desc.toLowerCase().includes(searchLower)
+                );
+            }
 
             if(filteredItems.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500 bg-white/80 rounded-3xl border border-dashed border-slate-300"><i class="fas fa-box-open text-5xl mb-4 text-slate-400"></i><p class="text-lg font-semibold">No items in catalog yet.</p><p class="text-sm">Owner can add items via the Admin Dashboard.</p></div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500 bg-white/80 rounded-3xl border border-dashed border-slate-300"><i class="fas fa-search text-5xl mb-4 text-slate-400"></i><p class="text-lg font-semibold">No items found.</p><p class="text-sm">Try a different search or category.</p></div>`;
                 return;
             }
 
@@ -930,12 +966,21 @@
             const manageDiv = document.getElementById('manageItems');
             manageDiv.innerHTML = '';
             
-            if(items.length === 0) {
-                manageDiv.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">No items added yet.</p>`;
+            let itemsToRender = items;
+            if (adminSearch !== '') {
+                const searchLower = adminSearch.toLowerCase();
+                itemsToRender = items.filter(item => 
+                    item.name.toLowerCase().includes(searchLower) || 
+                    item.category.toLowerCase().includes(searchLower)
+                );
+            }
+
+            if(itemsToRender.length === 0) {
+                manageDiv.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">No items found.</p>`;
                 return;
             }
 
-            items.forEach((item) => {
+            itemsToRender.forEach((item) => {
                 const div = document.createElement('div');
                 div.className = 'flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition';
                 div.innerHTML = `
@@ -963,11 +1008,13 @@
             if(confirm("Are you sure you want to delete this item?")) {
                 let items = await getItems();
                 items = items.filter(item => item.id !== id);
-                await saveItems(items);
-                await renderProducts(currentFilter);
-                await renderCategories();
-                await renderManageItems();
-                showToast("Product deleted successfully!");
+                const success = await saveItems(items);
+                if (success) {
+                    await renderProducts();
+                    await renderCategories();
+                    await renderManageItems();
+                    showToast("Product deleted successfully!");
+                }
             }
         }
 
@@ -982,6 +1029,7 @@
             document.getElementById('itemCategory').value = item.category;
             document.getElementById('itemPrice').value = item.price;
             document.getElementById('itemQty').value = item.qty;
+            document.getElementById('itemImage').value = item.image;
 
             document.getElementById('formTitle').innerText = "Edit Product";
             document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Update Product';
@@ -1004,7 +1052,7 @@
             if (confirm("Are you absolutely sure you want to delete ALL items? This cannot be undone.")) {
                 localStorage.removeItem('mahadevCatalog');
                 cancelEdit(); 
-                await renderProducts('all');
+                await renderProducts();
                 await renderCategories();
                 await renderManageItems();
                 showToast("Catalog reset successfully!");
@@ -1019,7 +1067,7 @@
             const category = document.getElementById('itemCategory').value;
             const price = document.getElementById('itemPrice').value;
             const qty = document.getElementById('itemQty').value;
-            const imageFile = document.getElementById('itemImage').files[0];
+            const imageUrl = document.getElementById('itemImage').value.trim();
 
             let items = await getItems();
 
@@ -1031,52 +1079,37 @@
                     items[index].category = category;
                     items[index].price = price;
                     items[index].qty = qty;
+                    if (imageUrl) items[index].image = imageUrl;
 
-                    if (imageFile) {
-                        const reader = new FileReader();
-                        reader.onloadend = async function() {
-                            items[index].image = reader.result;
-                            await saveItems(items);
-                            await renderProducts(currentFilter);
-                            await renderCategories();
-                            await renderManageItems();
-                            showToast("Product updated with new image!");
-                            cancelEdit();
-                        }
-                        reader.readAsDataURL(imageFile);
-                    } else {
-                        await saveItems(items);
-                        await renderProducts(currentFilter);
+                    const success = await saveItems(items);
+                    if (success) {
+                        await renderProducts();
                         await renderCategories();
                         await renderManageItems();
-                        showToast("Product details updated!");
+                        showToast("Product updated successfully!");
                         cancelEdit();
                     }
                 }
             } else {
-                if (!imageFile) {
-                    showToast("Please select an image for the product.");
+                if (!imageUrl) {
+                    showToast("Please paste an Image URL.");
                     return;
                 }
-                const reader = new FileReader();
-                reader.onloadend = async function() {
-                    const newItem = {
-                        id: 'item_' + Date.now(),
-                        name, desc, category, price, qty,
-                        image: reader.result
-                    };
-                    items.unshift(newItem);
-                    await saveItems(items);
-                    
+                const newItem = {
+                    id: 'item_' + Date.now(),
+                    name, desc, category, price, qty,
+                    image: imageUrl
+                };
+                items.unshift(newItem);
+                const success = await saveItems(items);
+                if (success) {
                     cancelEdit(); 
-                    await renderProducts(currentFilter);
+                    await renderProducts();
                     await renderCategories();
                     await renderManageItems();
-                    
                     showToast("Item published to catalog!");
                     navigateTo('catalog');
                 }
-                reader.readAsDataURL(imageFile);
             }
         });
 
@@ -1119,6 +1152,17 @@
             await updateQrCode();
         }
 
+        // Search Event Listeners
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            currentSearch = e.target.value;
+            renderProducts();
+        });
+
+        document.getElementById('adminSearchInput').addEventListener('input', function(e) {
+            adminSearch = e.target.value;
+            renderManageItems();
+        });
+
         async function init() {
             if (cloudConfig) {
                 document.getElementById('cloudStatus').innerText = "Cloud Sync is ACTIVE. Database ID: " + cloudConfig.binId;
@@ -1128,7 +1172,7 @@
                 document.getElementById('cloudStatus').classList.add('text-red-500');
             }
             await renderCategories();
-            await renderProducts('all');
+            await renderProducts();
             await updateQrCode();
             renderManageItems();
         }
