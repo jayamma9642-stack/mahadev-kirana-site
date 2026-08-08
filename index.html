@@ -363,12 +363,22 @@
             <!-- Cloud Sync Settings (Global Update) -->
             <div class="pt-6 border-t border-slate-100 space-y-4">
                 <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-cloud-arrow-up text-blue-500"></i> Global Cloud Sync</h4>
-                <p class="text-xs text-slate-500">Enter your JSONBin <b>X-Master-Key</b>. The system will automatically create the database for you and sync data across all devices globally.</p>
-                <div class="space-y-3">
-                    <input type="text" id="cloudApiKey" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="Paste JSONBin X-Master-Key here">
-                    <button onclick="setupCloudSync()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-link"></i> Setup & Enable Cloud Sync</button>
+                
+                <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <p class="text-xs font-bold text-slate-700">Automatic Setup:</p>
+                    <p class="text-xs text-slate-500">Enter your JSONBin <b>X-Master-Key</b> and click setup. The system will create the database for you.</p>
+                    <input type="text" id="cloudApiKey" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-blue-500 transition text-sm" placeholder="Paste X-Master-Key here (starts with $2a$10$)">
+                    <button onclick="setupCloudSync()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm"><i class="fas fa-bolt"></i> Auto Setup Cloud Sync</button>
                 </div>
-                <div id="cloudStatus" class="text-xs text-slate-400 text-center"></div>
+
+                <div class="space-y-3 p-4 rounded-xl border border-dashed border-slate-300">
+                    <p class="text-xs font-bold text-slate-700">Manual Setup (Use if Auto fails):</p>
+                    <p class="text-xs text-slate-500">If you created a bin manually on JSONBin, paste both the Bin ID and API Key here.</p>
+                    <input type="text" id="cloudBinIdManual" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-blue-500 transition text-sm" placeholder="Paste Bin ID manually">
+                    <button onclick="manualSetupCloudSync()" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm"><i class="fas fa-link"></i> Connect Manual Bin ID</button>
+                </div>
+
+                <div id="cloudStatus" class="text-xs text-red-500 text-center font-semibold"></div>
             </div>
 
             <!-- Manage Live Items -->
@@ -732,7 +742,7 @@
         async function setupCloudSync() {
             const apiKey = document.getElementById('cloudApiKey').value.trim();
             if (!apiKey) {
-                showToast("Please enter your JSONBin API Key.");
+                document.getElementById('cloudStatus').innerText = "Please enter your API Key.";
                 return;
             }
             
@@ -740,7 +750,6 @@
             showToast("Setting up Cloud Sync...");
 
             try {
-                // Automatically create a bin using the provided API key
                 const res = await fetch('https://api.jsonbin.io/v3/b', {
                     method: 'POST',
                     headers: {
@@ -748,27 +757,27 @@
                         'Content-Type': 'application/json',
                         'X-Bin-Name': 'MahadevKiranaDatabase'
                     },
-                    body: JSON.stringify({}) // Create empty bin
+                    body: JSON.stringify({})
                 });
 
+                const data = await res.json();
+
                 if (!res.ok) {
-                    const errorData = await res.json();
-                    document.getElementById('cloudStatus').innerText = "Error: " + (errorData.message || "Invalid API Key or network issue.");
-                    showToast("Setup failed. Check API Key.");
+                    let errMsg = data.message || "Unknown error";
+                    document.getElementById('cloudStatus').innerText = "Error: " + errMsg;
+                    showToast("Setup failed: " + errMsg);
                     return;
                 }
 
-                const data = await res.json();
                 const binId = data.metadata.id;
-
-                // Save both Bin ID and API Key to local storage
                 localStorage.setItem('cloudConfig', JSON.stringify({ binId, apiKey }));
                 cloudConfig = { binId, apiKey };
 
-                document.getElementById('cloudStatus').innerText = "Cloud Sync Enabled! Database ID: " + binId;
+                document.getElementById('cloudStatus').innerText = "Success! Database ID: " + binId;
+                document.getElementById('cloudStatus').classList.remove('text-red-500');
+                document.getElementById('cloudStatus').classList.add('text-emerald-500');
                 showToast("Cloud database created successfully! Syncing data...");
 
-                // Push initial data to the new cloud bin
                 const items = getLocalItems();
                 const upiId = localStorage.getItem('mahadevUpi') || 'mahadev@upi';
                 await pushCloudData({ items, upiId });
@@ -776,9 +785,43 @@
                 setTimeout(() => location.reload(), 2500);
 
             } catch (e) {
-                console.error("Setup error:", e);
-                document.getElementById('cloudStatus').innerText = "Network error. Please try again.";
+                document.getElementById('cloudStatus').innerText = "Network error. Please try the Manual Setup below.";
                 showToast("Network error during setup.");
+            }
+        }
+
+        async function manualSetupCloudSync() {
+            const binId = document.getElementById('cloudBinIdManual').value.trim();
+            const apiKey = document.getElementById('cloudApiKey').value.trim();
+            
+            if (!binId || !apiKey) {
+                document.getElementById('cloudStatus').innerText = "Please enter both Bin ID and API Key for manual setup.";
+                return;
+            }
+
+            document.getElementById('cloudStatus').innerText = "Connecting to bin...";
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+                    headers: { 'X-Master-Key': apiKey }
+                });
+                
+                if (!res.ok) {
+                    const errData = await res.json();
+                    document.getElementById('cloudStatus').innerText = "Error: " + (errData.message || "Invalid details");
+                    return;
+                }
+
+                localStorage.setItem('cloudConfig', JSON.stringify({ binId, apiKey }));
+                cloudConfig = { binId, apiKey };
+                
+                document.getElementById('cloudStatus').innerText = "Success! Connected to bin.";
+                document.getElementById('cloudStatus').classList.remove('text-red-500');
+                document.getElementById('cloudStatus').classList.add('text-emerald-500');
+                showToast("Manual setup successful! Syncing...");
+                
+                setTimeout(() => location.reload(), 2000);
+            } catch (e) {
+                document.getElementById('cloudStatus').innerText = "Network error during manual setup.";
             }
         }
 
@@ -791,7 +834,6 @@
                 if (!res.ok) return null;
                 return await res.json();
             } catch (e) {
-                console.error("Cloud fetch error:", e);
                 return null;
             }
         }
@@ -809,7 +851,6 @@
                 });
                 return res.ok;
             } catch (e) {
-                console.error("Cloud push error:", e);
                 return false;
             }
         }
@@ -1196,6 +1237,8 @@
             if (cloudConfig) {
                 document.getElementById('cloudApiKey').value = cloudConfig.apiKey;
                 document.getElementById('cloudStatus').innerText = "Cloud Sync is ENABLED. Database ID: " + cloudConfig.binId;
+                document.getElementById('cloudStatus').classList.remove('text-red-500');
+                document.getElementById('cloudStatus').classList.add('text-emerald-500');
             }
             await renderCategories();
             await renderProducts('all');
