@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahadev Kirana General Store - Digital Catalog</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animations -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        :root {
+            --bg-light: #FDFCFB;
+            --primary: #D4A017;
+            --primary-dark: #B8860B;
+            --accent: #059669;
+            --text-dark: #1C1917;
+            --text-light: #78716C;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+            background-color: var(--bg-light);
+        }
+
+        /* Soft Live Moving Background */
+        .animated-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            background: linear-gradient(-45deg, #fdfcfb, #e8f0ec, #fff8e1, #f0f4f8);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Syne', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Loading Screen */
+        #loader-wrapper {
+            position: fixed; inset: 0; background-color: #1C1917;
+            z-index: 9999; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #loader-wrapper.hidden { opacity: 0; visibility: hidden; }
+        .loader-logo { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: white; margin-bottom: 2rem; opacity: 0; animation: fadeUp 1s ease forwards; }
+        .loader-logo span { color: var(--primary); }
+        .loader-spinner { width: 60px; height: 60px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SPA Page Transition */
+        .page { display: none; animation: fadeInPage 0.6s ease forwards; }
+        .page.active { display: block; }
+        @keyframes fadeInPage { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero & Animations - Fixed Text Reveal */
+        .hero-reveal { 
+            overflow: visible; 
+            padding-bottom: 0.5rem; 
+        }
+        .hero-reveal span { 
+            display: inline-block; 
+            transform: translateY(20px); 
+            opacity: 0; 
+            animation: revealUp 0.8s ease forwards; 
+        }
+        @keyframes revealUp { 
+            to { transform: translateY(0); opacity: 1; } 
+        }
+
+        /* Enhanced Floating Images */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+            backface-visibility: hidden;
+        }
+        .float-anim-1 { animation: float3d 6s ease-in-out infinite; }
+        .float-anim-2 { animation: float3d 7s ease-in-out infinite 1s; }
+        .float-anim-3 { animation: float3d 8s ease-in-out infinite 2s; }
+        
+        @keyframes float3d { 
+            0%, 100% { transform: translateY(0) rotateZ(0deg); } 
+            50% { transform: translateY(-15px) rotateZ(0.5deg); } 
+        }
+
+        /* High-Quality Image Enhancement */
+        .hq-image {
+            image-rendering: -webkit-optimize-contrast;
+            filter: contrast(1.05) saturate(1.1) brightness(1.02);
+            transition: filter 0.4s ease;
+        }
+        .product-card:hover .hq-image, .tilt-card:hover .hq-image {
+            filter: contrast(1.1) saturate(1.2) brightness(1.05);
+        }
+
+        /* =========================================
+           SHINY & BLAZING WIPE EFFECTS 
+           ========================================= */
+        .shiny-wipe {
+            position: relative;
+            overflow: hidden;
+        }
+        .shiny-wipe::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+            transform: skewX(-25deg);
+            z-index: 2;
+            pointer-events: none;
+            animation: shineWipe 6s infinite;
+        }
+        @keyframes shineWipe {
+            0% { left: -150%; }
+            20% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        /* Blazing Shine for Catalog Items */
+        .blazing-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .blazing-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -150%;
+            width: 75%;
+            height: 200%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
+            transform: skewX(-25deg);
+            z-index: 2;
+            pointer-events: none;
+            animation: blazeShine 5s infinite;
+        }
+        @keyframes blazeShine {
+            0% { left: -150%; }
+            30% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        /* Catalog Grid */
+        .catalog-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); 
+            gap: 1.5rem; 
+        }
+        
+        .product-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1); 
+            border-color: var(--primary); 
+        }
+        .product-img-wrap { height: 220px; overflow: hidden; position: relative; background: #f3f4f6; }
+        .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .product-card:hover .product-img-wrap img { transform: scale(1.08); }
+        .stock-badge { position: absolute; top: 1rem; left: 1rem; background: rgba(5, 150, 105, 0.95); color: white; padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; backdrop-filter: blur(4px); z-index: 3; }
+
+        /* Modals & Panels */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(28, 25, 23, 0.7); backdrop-filter: blur(10px); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: white; border-radius: 1.5rem; padding: 2.5rem; max-width: 450px; width: 90%; transform: scale(0.9); transition: transform 0.3s ease; position: relative; overflow: hidden; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        
+        .admin-panel { position: fixed; top: 0; right: 0; height: 100vh; width: 100%; max-width: 450px; background-color: white; box-shadow: -10px 0 40px rgba(0,0,0,0.1); transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 110; overflow-y: auto; }
+        .admin-panel.open { transform: translateX(0); }
+
+        /* Mobile Nav */
+        .mobile-menu { 
+            display: none;
+            flex-direction: column;
+            background: white;
+            padding: 1rem;
+            gap: 0.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a { 
+            padding: 1rem; 
+            border-radius: 0.75rem; 
+            background: #f8fafc; 
+            font-weight: 600;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .mobile-menu a:hover { background: #f1f5f9; }
+
+        .float-wa { position: fixed; bottom: 30px; right: 30px; z-index: 50; animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        
+        /* Custom Toast Notification */
+        #toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #1C1917;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            border-left: 4px solid #10B981;
+            max-width: 90%;
+            text-align: center;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Soft Live Moving Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast">
+        <i class="fas fa-check-circle text-emerald-400 text-xl"></i>
+        <span id="toastMsg">Action successful!</span>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader-wrapper">
+        <div class="loader-logo">Mahadev <span>Kirana</span></div>
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Security Login Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <div class="absolute top-0 left-0 w-full h-2 bg-[#D4A017]"></div>
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800"><i class="fas fa-times text-xl"></i></button>
+            <div class="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-6 shadow-lg"><i class="fas fa-lock"></i></div>
+            <h3 class="text-2xl font-bold mb-2 font-display">Owner Login</h3>
+            <p class="text-slate-500 text-sm mb-6">Enter password to manage inventory</p>
+            <input type="password" id="passwordInput" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition text-center font-semibold tracking-widest" placeholder="••••••••">
+            <p id="loginError" class="text-red-500 text-xs mt-2 hidden">Incorrect password. Try again.</p>
+            <button onclick="attemptLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition mt-4 shadow-md">Unlock Dashboard <i class="fas fa-arrow-right ml-2"></i></button>
+        </div>
+    </div>
+
+    <!-- Owner Admin Panel -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+            <div>
+                <h3 class="text-xl font-bold font-display flex items-center gap-2"><i class="fas fa-shield-halved text-[#D4A017]"></i> Owner Dashboard</h3>
+                <p class="text-xs text-slate-500">Manage inventory & settings</p>
+            </div>
+            <button onclick="closeAdminPanel()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="p-6 space-y-8">
+            <!-- Add/Edit Item Form -->
+            <form id="addItemForm" class="space-y-5">
+                <h4 id="formTitle" class="font-bold text-slate-800 border-b pb-2">Add New Product</h4>
+                <input type="hidden" id="editingItemId">
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Item Name</label>
+                    <input type="text" id="itemName" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="e.g., Tata Salt" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">About Product (Description)</label>
+                    <textarea id="itemDesc" rows="2" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="e.g., Iodized table salt, 1kg pack" required></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Price</label>
+                        <input type="text" id="itemPrice" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="₹25/pack" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Quantity/Stock</label>
+                        <input type="text" id="itemQty" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="e.g., 100 packs" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Custom Category</label>
+                    <input type="text" id="itemCategory" list="categoryList" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] focus:ring-2 focus:ring-amber-100 transition" placeholder="e.g., Spices, Snacks, Stationery" required>
+                    <datalist id="categoryList">
+                        <option value="Grains & Pulses">
+                        <option value="Snacks & Chips">
+                        <option value="Beverages">
+                        <option value="Spices">
+                        <option value="Bakery & Biscuits">
+                        <option value="Cooking Essentials">
+                    </datalist>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Upload Image <span id="imageHint" class="text-slate-400 font-normal">(Leave empty to keep old image)</span></label>
+                    <input type="file" id="itemImage" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 transition cursor-pointer">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" id="submitBtn" class="flex-1 bg-[#D4A017] hover:bg-[#B8860B] text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-amber-100"><i class="fas fa-plus"></i> Publish to Catalog</button>
+                    <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl transition">Cancel</button>
+                </div>
+            </form>
+
+            <!-- Payment Settings -->
+            <div class="pt-6 border-t border-slate-100 space-y-4">
+                <h4 class="font-bold text-slate-800">Payment Settings (UPI QR)</h4>
+                <div class="flex gap-2 flex-col sm:flex-row">
+                    <input type="text" id="upiInput" class="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#D4A017] transition" placeholder="Enter your UPI ID (e.g., mahadev@okhdfc)">
+                    <button onclick="saveUpiId()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl font-semibold transition">Update</button>
+                </div>
+                <p class="text-xs text-slate-500">Current UPI: <span id="currentUpiDisplay" class="font-bold text-slate-800">Not Set</span></p>
+            </div>
+
+            <!-- Manage Live Items -->
+            <div class="pt-6 border-t border-slate-100">
+                <h4 class="font-bold text-slate-800 mb-4">Manage Items (Edit / Delete)</h4>
+                <div id="manageItems" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="pt-6 border-t border-red-100 bg-red-50 -mx-6 -mb-6 p-6">
+                <h4 class="font-bold text-red-700 mb-2 flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h4>
+                <p class="text-xs text-red-600 mb-4">This will permanently delete all items from your catalog and reset to empty.</p>
+                <button onclick="resetCatalog()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-trash"></i> Reset Entire Catalog</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-40">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('home')">
+                <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white text-xl shadow-lg"><i class="fas fa-store"></i></div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold text-slate-800 font-display leading-none">Mahadev Kirana</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-500 mt-1">General Store</p>
+                </div>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <ul class="hidden lg:flex items-center space-x-8 font-medium text-slate-600">
+                <li><a href="#" onclick="navigateTo('home')" class="nav-link hover:text-[#D4A017] transition" data-page="home">Home</a></li>
+                <li><a href="#" onclick="navigateTo('catalog')" class="nav-link hover:text-[#D4A017] transition" data-page="catalog">Catalog</a></li>
+                <li><a href="#" onclick="navigateTo('visit')" class="nav-link hover:text-[#D4A017] transition" data-page="visit">Visit Us</a></li>
+                <li><a href="#" onclick="navigateTo('reviews')" class="nav-link hover:text-[#D4A017] transition" data-page="reviews">Reviews</a></li>
+            </ul>
+
+            <div class="flex items-center gap-3">
+                <button onclick="openLoginModal()" class="flex items-center gap-2 bg-slate-100 text-slate-900 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-sm font-semibold hover:bg-slate-200 transition">
+                    <i class="fas fa-user-shield"></i> <span class="hidden md:inline">Owner</span>
+                </button>
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu lg:hidden">
+            <a href="#" onclick="navigateTo('home')">Home</a>
+            <a href="#" onclick="navigateTo('catalog')">Catalog</a>
+            <a href="#" onclick="navigateTo('visit')">Visit Us</a>
+            <a href="#" onclick="navigateTo('reviews')">Reviews</a>
+        </div>
+    </nav>
+
+    <!-- =========================================
+         PAGE: HOME
+         ========================================= -->
+    <div id="page-home" class="page active">
+        <section class="text-slate-900 py-16 lg:py-32 relative">
+            <div class="max-w-screen-2xl mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center relative z-10">
+                
+                <!-- Text Content -->
+                <div class="text-center lg:text-left relative z-20">
+                    <div class="hero-reveal mb-6"><span style="animation-delay: 0.2s"><span class="inline-block bg-amber-100 text-amber-700 border border-amber-200 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase">✦ Digital Store Catalog</span></span></div>
+                    <h1 class="text-4xl lg:text-7xl font-extrabold mb-6 leading-[1.2] font-display">
+                        <div class="hero-reveal"><span style="animation-delay: 0.4s">Your Trusted</span></div>
+                        <div class="hero-reveal"><span style="animation-delay: 0.6s">Neighbourhood</span></div>
+                        <div class="hero-reveal"><span style="animation-delay: 0.8s" class="text-[#D4A017]">Grocery Store.</span></div>
+                    </h1>
+                    <div class="hero-reveal mb-10">
+                        <span style="animation-delay: 1s"><p class="text-slate-600 text-base sm:text-lg max-w-lg mx-auto lg:mx-0">Check live prices, stock, and daily essentials. Visit our physical store to pick up your favorite items, from premium rice to quick snacks.</p></span>
+                    </div>
+                    <div class="hero-reveal flex justify-center lg:justify-start flex-wrap gap-4">
+                        <span style="animation-delay: 1.2s" class="inline-block">
+                            <button onclick="navigateTo('catalog')" class="shiny-wipe bg-[#D4A017] hover:bg-[#B8860B] text-white px-8 py-4 rounded-xl font-bold text-lg transition flex items-center gap-3 shadow-xl shadow-amber-200">
+                                <span class="relative z-10 flex items-center gap-3">Explore Catalog <i class="fas fa-arrow-right"></i></span>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Floating Images Grid -->
+                <div class="mt-16 lg:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full relative z-10">
+                    <!-- Image 1: Shop Exterior Main -->
+                    <div class="tilt-card shiny-wipe float-anim-1 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100">
+                        <img src="https://z-cdn-media.chatglm.cn/files/2c54fbd6-09de-47b9-a931-14381b59e763.png?auth_key=1886210221-8b29dac6f6324125af77c99445740814-0-b7208f69fb855bbabde76904827cfc72" class="w-full h-full object-contain hq-image" alt="Mahadev Kirana Shop" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Shop+Exterior';">
+                    </div>
+                    <!-- Image 2: Street View / Orange Building -->
+                    <div class="tilt-card shiny-wipe float-anim-2 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 sm:mt-8">
+                        <img src="https://z-cdn-media.chatglm.cn/files/bed99685-e44d-4b7b-8c2a-aa11628c7817.png?auth_key=1886210221-dedad3e32a934b88b92c90e28f7fdc26-0-e54d0df30f287f1cb41b1ef097a71300" class="w-full h-full object-contain hq-image" alt="Shop Street View" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Street+View';">
+                    </div>
+                    <!-- Image 3: Cold Drink Fridge -->
+                    <div class="tilt-card shiny-wipe float-anim-3 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 sm:col-span-2 lg:col-span-1 sm:mx-auto sm:w-[80%] lg:w-full">
+                        <img src="https://z-cdn-media.chatglm.cn/files/1786ed71-70ab-4aee-bfab-3c5694b0c59f.png?auth_key=1886210221-4aaa3264bba74e8089e1bdd1d623ceae-0-879929ae3fad3a8269d9bf773a6d250d" class="w-full h-full object-contain hq-image" alt="Cold Drinks Fridge" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Cold+Drinks';">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pay Online Section -->
+        <section class="py-16 bg-white/60 backdrop-blur-md border-y border-slate-100">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <div class="inline-block bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-4">Pay Online</div>
+                <h2 class="text-3xl lg:text-4xl font-bold mb-4">Scan & Pay with <span class="text-[#D4A017]">UPI</span></h2>
+                <p class="text-slate-500 mb-8 max-w-md mx-auto">Use any UPI app (Google Pay, PhonePe, Paytm) to scan this QR code for instant payments.</p>
+                
+                <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-xl border border-slate-100 inline-block">
+                    <img id="paymentQrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay&cu=INR" alt="UPI QR Code" class="w-48 h-48 sm:w-64 sm:h-64 mx-auto rounded-xl">
+                    <p class="mt-4 font-bold text-slate-800">Mahadev Kirana General Store</p>
+                    <p class="text-sm text-slate-500">UPI ID: <span id="upiDisplayText" class="font-semibold text-emerald-600">mahadev@upi</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 md:py-20 bg-transparent">
+            <div class="max-w-7xl mx-auto px-6 text-center">
+                <h2 class="text-3xl lg:text-4xl font-bold mb-2" data-aos="fade-up">Why Choose <span class="text-[#D4A017]">Us?</span></h2>
+                <p class="text-slate-500 mb-12" data-aos="fade-up" data-aos-delay="100">Serving our community with trust and quality for years.</p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Badge 1 - Added blazing border glow effect on hover -->
+                    <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-[#D4A017] hover:shadow-[0_0_30px_rgba(212,160,23,0.3)] transition-all duration-300" data-aos="zoom-in">
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-[#D4A017] rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-tags"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Transparent Pricing</h3>
+                            <p class="text-slate-500 text-sm">Check live prices on our website before you visit. No hidden charges, ever.</p>
+                        </div>
+                    </div>
+                    <!-- Badge 2 -->
+                    <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-emerald-500 hover:shadow-[0_0_30px_rgba(5,150,105,0.3)] transition-all duration-300" data-aos="zoom-in" data-aos-delay="150">
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-check-circle"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Authentic Products</h3>
+                            <p class="text-slate-500 text-sm">Only genuine brands and quality staples. Freshness guaranteed on every shelf.</p>
+                        </div>
+                    </div>
+                    <!-- Badge 3 -->
+                    <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-slate-900 hover:shadow-[0_0_30px_rgba(28,25,23,0.3)] transition-all duration-300" data-aos="zoom-in" data-aos-delay="300">
+                        <div class="relative z-10">
+                            <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-headset"></i></div>
+                            <h3 class="text-xl font-bold mb-2">Quick WhatsApp Inquiry</h3>
+                            <p class="text-slate-500 text-sm">Got a question about stock? Message us directly and get an instant reply.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PAGE: CATALOG
+         ========================================= -->
+    <div id="page-catalog" class="page">
+        <section class="py-12 md:py-16 bg-transparent">
+            <div class="max-w-screen-2xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-10" data-aos="fade-up">
+                    <h2 class="text-3xl lg:text-5xl font-bold mb-2">Our <span class="text-[#D4A017]">Catalog</span></h2>
+                    <p class="text-slate-500">Live stock and prices. Updated regularly by the owner.</p>
+                </div>
+                <div id="categoryFilters" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10" data-aos="fade-up" data-aos-delay="100"></div>
+                <div id="productGrid" class="catalog-grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PAGE: VISIT US
+         ========================================= -->
+    <div id="page-visit" class="page">
+        <section class="py-12 md:py-20 bg-transparent">
+            <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <span class="inline-block bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-4">Visit Our Store</span>
+                    <h2 class="text-3xl lg:text-5xl font-bold mb-4">Find Us in the <span class="text-[#D4A017]">Market</span></h2>
+                    <p class="text-slate-500 mb-8 max-w-md">We do not deliver, but we'd love to see you! Walk into our store to pick up your daily essentials and experience personalized service.</p>
+                    <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-slate-100 mb-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-[#D4A017] rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-map-marker-alt text-xl"></i></div>
+                            <div><h4 class="font-bold text-slate-800 mb-1">Shop Location</h4><p class="text-slate-500 text-sm">Main Market Road, Near Bus Stand, Your City, 123456</p></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-slate-100">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-clock text-xl"></i></div>
+                            <div><h4 class="font-bold text-slate-800 mb-1">Opening Hours</h4><p class="text-slate-500 text-sm">Monday - Sunday: 8:00 AM - 10:00 PM</p></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Custom Location Card with User's Link -->
+                <a href="https://share.google/hyB5NX58zl0N5s3r5" target="_blank" class="rounded-3xl overflow-hidden shadow-2xl border-8 border-white h-[350px] sm:h-[450px] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-8 text-center group hover:scale-[1.02] transition" data-aos="fade-left">
+                    <i class="fas fa-map-marked-alt text-6xl sm:text-7xl mb-6 group-hover:scale-110 transition"></i>
+                    <h4 class="text-2xl sm:text-3xl font-bold mb-3 font-display">Get Directions</h4>
+                    <p class="mb-8 opacity-90 max-w-xs">Click here to open Google Maps and navigate directly to Mahadev Kirana General Store.</p>
+                    <span class="bg-white text-emerald-700 font-bold px-6 sm:px-8 py-2 sm:py-3 rounded-full shadow-lg flex items-center gap-2 text-sm sm:text-base">
+                        <i class="fas fa-directions"></i> Open in Google Maps
+                    </span>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================
+         PAGE: REVIEWS
+         ========================================= -->
+    <div id="page-reviews" class="page">
+        <section class="py-12 md:py-20 bg-transparent">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl lg:text-5xl font-bold mb-2">Customer <span class="text-[#D4A017]">Reviews</span></h2>
+                    <p class="text-slate-500">Read what our loyal customers have to say about us.</p>
+                </div>
+
+                <div class="bg-white/90 backdrop-blur-md border border-slate-100 rounded-3xl p-6 sm:p-8 mb-12 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm" data-aos="zoom-in">
+                    <div class="text-center md:text-left">
+                        <h3 class="text-4xl sm:text-5xl font-bold font-display text-slate-900">4.9 <span class="text-2xl text-slate-400">/ 5</span></h3>
+                        <div class="flex justify-center md:justify-start gap-1 mt-2 text-[#D4A017] text-xl">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-slate-500 mt-2 text-sm">Based on Google Reviews</p>
+                    </div>
+                    <a href="https://search.google.com/local/writereview?place_id=YOUR_PLACE_ID" target="_blank" class="bg-white border-2 border-slate-200 hover:border-[#D4A017] hover:bg-amber-50 text-slate-800 font-bold px-6 py-3 rounded-xl transition flex items-center gap-3 shadow-sm">
+                        <i class="fab fa-google text-[#D4A017] text-xl"></i> Leave a Review on Google
+                    </a>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl transition" data-aos="fade-up">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 font-bold text-lg">R</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Rahul Sharma</h4>
+                                <div class="flex gap-1 text-[#D4A017] text-sm"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                            </div>
+                            <i class="fab fa-google ml-auto text-slate-300 text-2xl"></i>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-relaxed">"Best kirana store in the area. The owner is very polite and always has fresh stock. The website makes it so easy to check prices before going to the shop!"</p>
+                    </div>
+
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-100 rounded-2xl p-6 shadow-sm hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 font-bold text-lg">P</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Priya Gupta</h4>
+                                <div class="flex gap-1 text-[#D4A017] text-sm"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                            </div>
+                            <i class="fab fa-google ml-auto text-slate-300 text-2xl"></i>
+                        </div>
+                        <p class="text-slate-600 text-sm leading-relaxed">"Very reliable shop. I inquired about a specific brand of rice on WhatsApp and got an immediate reply. Highly recommend Mahadev Kirana for daily essentials."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 mb-12">
+            <div>
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-[#D4A017] rounded-xl flex items-center justify-center text-slate-900 text-xl"><i class="fas fa-store"></i></div>
+                    <h3 class="text-xl font-bold font-display">Mahadev Kirana</h3>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed">Your trusted neighbourhood general store. Quality products, fair prices, and a smile every time.</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-[#D4A017]">Quick Links</h4>
+                <ul class="space-y-2 text-slate-400 text-sm">
+                    <li><a href="#" onclick="navigateTo('home')" class="hover:text-white transition">Home</a></li>
+                    <li><a href="#" onclick="navigateTo('catalog')" class="hover:text-white transition">Catalog</a></li>
+                    <li><a href="#" onclick="navigateTo('reviews')" class="hover:text-white transition">Reviews</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4 text-[#D4A017]">Inquire on WhatsApp</h4>
+                <p class="text-slate-400 text-sm mb-4">Have a question about stock or prices? Chat with us directly!</p>
+                <a id="footerWaBtn" href="#" target="_blank" class="inline-flex items-center bg-[#25D366] text-white px-5 py-3 rounded-lg font-semibold text-sm hover:bg-green-500 transition"><i class="fab fa-whatsapp mr-2"></i> 70332 72841</a>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">
+            <p>&copy; 2026 Mahadev Kirana General Store. All Rights Reserved</p>
+            <p class="mt-2 text-slate-600 text-xs">Design & Developed By SK TECH SOLUTIONS</p>
+        </div>
+    </footer>
+
+    <a id="floatWaBtn" href="#" target="_blank" class="float-wa bg-[#25D366] text-white w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-2xl sm:text-3xl shadow-2xl"><i class="fab fa-whatsapp"></i></a>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => { document.getElementById('loader-wrapper').classList.add('hidden'); }, 2000);
+        });
+
+        AOS.init();
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        }
+
+        // Toast Notification Function
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // WhatsApp Config
+        const phoneNumber = '917033272841'; 
+        const customMessage = "Namaste! 🙏 I am viewing your online catalog (Mahadev Kirana General Store) and I have an inquiry about the following item:";
+        const waLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(customMessage)}`;
+        document.getElementById('floatWaBtn').href = waLink;
+        document.getElementById('footerWaBtn').href = waLink;
+
+        // SPA Navigation Logic
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-[#D4A017]', 'font-bold');
+                if(link.dataset.page === pageId) link.classList.add('text-[#D4A017]', 'font-bold');
+            });
+
+            // Close mobile menu on navigation
+            document.getElementById('mobileMenu').classList.remove('open');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            AOS.refresh();
+        }
+
+        // Security & Admin Panel
+        const OWNER_PASSWORD = "mahadev@123";
+        function openLoginModal() { document.getElementById('loginModal').classList.add('active'); }
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+        function attemptLogin() {
+            if (document.getElementById('passwordInput').value === OWNER_PASSWORD) {
+                closeLoginModal();
+                openAdminPanel();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+                const modal = document.querySelector('.modal-content');
+                modal.style.animation = 'shake 0.4s';
+                setTimeout(() => modal.style.animation = '', 400);
+            }
+        }
+        function openAdminPanel() { document.getElementById('adminPanel').classList.add('open'); renderManageItems(); }
+        function closeAdminPanel() { document.getElementById('adminPanel').classList.remove('open'); }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `@keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } 100% { transform: translateX(0); } }`;
+        document.head.appendChild(styleSheet);
+
+        // =========================================
+        // INVENTORY MANAGEMENT (50 Default Items)
+        // =========================================
+        const defaultItems = [
+            { id: 'd1', name: "Basmati Rice", category: "Grains & Pulses", price: "₹95/kg", qty: "50kg", desc: "Premium long-grain basmati rice.", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd2', name: "Sona Masoori Rice", category: "Grains & Pulses", price: "₹65/kg", qty: "80kg", desc: "Medium-grain rice, perfect for daily use.", image: "https://images.unsplash.com/photo-1626126525485-4f70d5f75d4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd3', name: "Toor Dal (Arhar)", category: "Grains & Pulses", price: "₹120/kg", qty: "40kg", desc: "High-quality unpolished toor dal.", image: "https://images.unsplash.com/photo-1599909533919-39e7d45f9c29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd4', name: "Moong Dal", category: "Grains & Pulses", price: "₹110/kg", qty: "30kg", desc: "Yellow split moong dal, rich in protein.", image: "https://images.unsplash.com/photo-1515706887740-90b3b3e7aae0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd5', name: "Chana Dal", category: "Grains & Pulses", price: "₹85/kg", qty: "45kg", desc: "Split chickpeas, great for curries.", image: "https://images.unsplash.com/photo-1603076283ennai?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd6', name: "Wheat Flour (Atta)", category: "Grains & Pulses", price: "₹45/kg", qty: "100kg", desc: "Freshly milled whole wheat flour.", image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd7', name: "Maida (Refined Flour)", category: "Grains & Pulses", price: "₹40/kg", qty: "50kg", desc: "Fine refined flour for baking.", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd8', name: "Sooji (Rava)", category: "Grains & Pulses", price: "₹50/kg", qty: "40kg", desc: "Coarse semolina, perfect for upma.", image: "https://images.unsplash.com/photo-1603149289623-6fa6d3a1d4f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd9', name: "Poha (Flattened Rice)", category: "Grains & Pulses", price: "₹35/kg", qty: "30kg", desc: "Thin flattened rice for breakfast.", image: "https://images.unsplash.com/photo-1606766197877-3e9c97b3b6f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd10', name: "Dalia (Broken Wheat)", category: "Grains & Pulses", price: "₹48/kg", qty: "25kg", desc: "Healthy broken wheat for porridge.", image: "https://images.unsplash.com/photo-1599909533919-39e7d45f9c29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd11', name: "Kurkure Masala Munch", category: "Snacks & Chips", price: "₹20/pack", qty: "100 packs", desc: "Crunchy corn puffs with masala flavor.", image: "https://images.unsplash.com/photo-1613919113640-25732ec5e61f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd12', name: "Lays Classic Salted", category: "Snacks & Chips", price: "₹20/pack", qty: "150 packs", desc: "Thin and crispy salted potato chips.", image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd13', name: "Bingo Mad Angles", category: "Snacks & Chips", price: "₹20/pack", qty: "80 packs", desc: "Triangle shaped corn snacks.", image: "https://images.unsplash.com/photo-1599629954294-14df9ec8bc02?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd14', name: "Haldiram Aloo Bhujia", category: "Snacks & Chips", price: "₹35/pack", qty: "60 packs", desc: "Spicy gram flour and potato noodles.", image: "https://images.unsplash.com/photo-1606493365567-3e84c1392492?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd15', name: "Haldiram Navratan Mix", category: "Snacks & Chips", price: "₹65/pack", qty: "40 packs", desc: "Premium fried snack mix.", image: "https://images.unsplash.com/photo-1606493365567-3e84c1392492?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd16', name: "Too Yumm Multigrain", category: "Snacks & Chips", price: "₹30/pack", qty: "70 packs", desc: "Healthy baked multigrain chips.", image: "https://images.unsplash.com/photo-1603149287133-94e7120e8008?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd17', name: "Pringles Original", category: "Snacks & Chips", price: "₹99/pack", qty: "30 packs", desc: "Crispy stacked potato chips.", image: "https://images.unsplash.com/photo-1608601001689-6d6e6a3b9b95?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd18', name: "Act II Popcorn", category: "Snacks & Chips", price: "₹25/pack", qty: "50 packs", desc: "Microwave butter popcorn.", image: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd19', name: "Uncle Chipps", category: "Snacks & Chips", price: "₹20/pack", qty: "60 packs", desc: "Classic spicy potato chips.", image: "https://images.unsplash.com/photo-1613919113640-25732ec5e61f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd20', name: "Doritos Cheese", category: "Snacks & Chips", price: "₹90/pack", qty: "20 packs", desc: "Nacho chips with cheese flavor.", image: "https://images.unsplash.com/photo-1608601001689-6d6e6a3b9b95?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd21', name: "Coca-Cola", category: "Beverages", price: "₹40/bottle", qty: "120 bottles", desc: "Chilled 750ml Coca-Cola bottle.", image: "https://images.unsplash.com/photo-1554866585-cd94860890b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd22', name: "Sprite", category: "Beverages", price: "₹40/bottle", qty: "100 bottles", desc: "Refreshing lemon-lime soda.", image: "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd23', name: "Fanta Orange", category: "Beverages", price: "₹40/bottle", qty: "80 bottles", desc: "Sweet orange flavored soft drink.", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd24', name: "Pepsi", category: "Beverages", price: "₹40/bottle", qty: "90 bottles", desc: "Refreshing cola 750ml bottle.", image: "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd25', name: "Mountain Dew", category: "Beverages", price: "₹40/bottle", qty: "70 bottles", desc: "Chilled citrus flavored soda.", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd26', name: "Red Bull Energy", category: "Beverages", price: "₹125/can", qty: "40 cans", desc: "Energy drink to keep you active.", image: "https://images.unsplash.com/photo-1606766283225-54c7e0b1d1e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd27', name: "Real Mixed Fruit", category: "Beverages", price: "₹110/pack", qty: "50 packs", desc: "100% natural fruit juice 1L.", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd28', name: "Tropicana Orange", category: "Beverages", price: "₹110/pack", qty: "45 packs", desc: "Orange juice 1L pack.", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd29', name: "Bournvita", category: "Beverages", price: "₹230/jar", qty: "30 jars", desc: "Chocolate health drink 500g.", image: "https://images.unsplash.com/photo-1606766283225-54c7e0b1d1e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd30', name: "Nescafe Coffee", category: "Beverages", price: "₹280/jar", qty: "25 jars", desc: "Instant coffee 100g jar.", image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd31', name: "Turmeric Powder (Haldi)", category: "Spices", price: "₹60/pack", qty: "80 packs", desc: "Pure turmeric powder 200g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd32', name: "Red Chili Powder", category: "Spices", price: "₹70/pack", qty: "70 packs", desc: "Spicy red chili powder 200g.", image: "https://images.unsplash.com/photo-1599909533919-39e7d45f9c29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd33', name: "Coriander Powder", category: "Spices", price: "₹45/pack", qty: "60 packs", desc: "Ground coriander seeds 200g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd34', name: "Garam Masala", category: "Spices", price: "₹80/pack", qty: "50 packs", desc: "Blended spice mix 100g.", image: "https://images.unsplash.com/photo-1599909533919-39e7d45f9c29?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd35', name: "Cumin Seeds (Jeera)", category: "Spices", price: "₹90/pack", qty: "40 packs", desc: "Whole cumin seeds 100g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd36', name: "Mustard Seeds (Rai)", category: "Spices", price: "₹35/pack", qty: "50 packs", desc: "Whole black mustard seeds 100g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd37', name: "Tata Salt", category: "Spices", price: "₹25/pack", qty: "200 packs", desc: "Iodized table salt 1kg.", image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd38', name: "Sugar", category: "Spices", price: "₹45/kg", qty: "100kg", desc: "Refined white sugar.", image: "https://images.unsplash.com/photo-1604152135912-04a022e23696?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd39', name: "Black Pepper", category: "Spices", price: "₹120/pack", qty: "30 packs", desc: "Whole black pepper 100g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd40', name: "Cardamom (Elaichi)", category: "Spices", price: "₹150/pack", qty: "20 packs", desc: "Green cardamom pods 50g.", image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd41', name: "Parle-G Biscuits", category: "Bakery & Biscuits", price: "₹10/pack", qty: "300 packs", desc: "Classic glucose biscuits.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd42', name: "Britannia Marie Gold", category: "Bakery & Biscuits", price: "₹30/pack", qty: "150 packs", desc: "Light and crispy tea biscuits.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd43', name: "Bourbon Chocolate", category: "Bakery & Biscuits", price: "₹40/pack", qty: "100 packs", desc: "Chocolate cream sandwich biscuits.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd44', name: "Hide & Seek", category: "Bakery & Biscuits", price: "₹35/pack", qty: "120 packs", desc: "Chocolate chip cookies.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd45', name: "Oreo Cookies", category: "Bakery & Biscuits", price: "₹40/pack", qty: "90 packs", desc: "Vanilla cream chocolate biscuits.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd46', name: "Good Day Cashew", category: "Bakery & Biscuits", price: "₹30/pack", qty: "110 packs", desc: "Butter cookies with cashew.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd47', name: "50-50 Maska Chaska", category: "Bakery & Biscuits", price: "₹25/pack", qty: "130 packs", desc: "Salted cream biscuits.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd48', name: "Maggi Noodles", category: "Bakery & Biscuits", price: "₹14/pack", qty: "400 packs", desc: "Instant 2-minute masala noodles.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd49', name: "Yippee Noodles", category: "Bakery & Biscuits", price: "₹14/pack", qty: "250 packs", desc: "Instant magic masala noodles.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+            { id: 'd50', name: "Britannia Bread", category: "Bakery & Biscuits", price: "₹40/loaf", qty: "60 loaves", desc: "Fresh white sandwich bread.", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" }
+        ];
+
+        let currentFilter = 'all';
+
+        function getItems() {
+            try {
+                let storedItems = JSON.parse(localStorage.getItem('mahadevCatalog'));
+                if (!storedItems || storedItems.length === 0) {
+                    localStorage.setItem('mahadevCatalog', JSON.stringify(defaultItems));
+                    return defaultItems;
+                }
+                return storedItems;
+            } catch (e) {
+                return defaultItems;
+            }
+        }
+
+        function saveItems(items) {
+            try {
+                localStorage.setItem('mahadevCatalog', JSON.stringify(items));
+            } catch (e) {
+                showToast("Storage full! Please use smaller images.");
+            }
+        }
+
+        // Render Dynamic Categories
+        function renderCategories() {
+            const items = getItems();
+            const categories = ['all', ...new Set(items.map(item => item.category))];
+            const filterContainer = document.getElementById('categoryFilters');
+            filterContainer.innerHTML = '';
+
+            categories.forEach((cat, index) => {
+                const btn = document.createElement('button');
+                let baseClass = 'filter-btn px-4 sm:px-6 py-2 sm:py-3 rounded-full font-medium text-sm sm:text-base transition ';
+                if (cat === currentFilter || (index === 0 && currentFilter === 'all')) {
+                    baseClass += 'active bg-slate-900 text-white';
+                } else {
+                    baseClass += 'bg-white/90 backdrop-blur text-slate-700 hover:bg-white';
+                }
+                btn.className = baseClass;
+                btn.dataset.filter = cat;
+                btn.innerText = cat === 'all' ? 'All Items' : cat;
+                
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-slate-900', 'text-white');
+                        b.classList.add('bg-white/90', 'backdrop-blur', 'text-slate-700');
+                    });
+                    this.classList.add('active', 'bg-slate-900', 'text-white');
+                    this.classList.remove('bg-white/90', 'backdrop-blur', 'text-slate-700');
+                    currentFilter = this.getAttribute('data-filter');
+                    renderProducts(currentFilter);
+                });
+
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        // Render Catalog
+        function renderProducts(filter = 'all') {
+            currentFilter = filter;
+            const items = getItems();
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            
+            const filteredItems = filter === 'all' ? items : items.filter(item => item.category === filter);
+
+            if(filteredItems.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500 bg-white/80 rounded-3xl border border-dashed border-slate-300"><i class="fas fa-box-open text-5xl mb-4 text-slate-400"></i><p class="text-lg font-semibold">No items in catalog yet.</p><p class="text-sm">Owner can add items via the Admin Dashboard.</p></div>`;
+                return;
+            }
+
+            filteredItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card group';
+                card.setAttribute('data-aos', 'fade-up');
+                card.setAttribute('data-aos-delay', `${(index % 12) * 50}`);
+                
+                const itemInquiryLink = `${waLink}%0A-${encodeURIComponent(item.name)} (${item.price})`;
+                
+                // Added 'blazing-shine' class to the image wrapper. This applies the fresh blazing effect automatically to all items, including new ones.
+                card.innerHTML = `
+                    <div class="product-img-wrap blazing-shine">
+                        <img src="${item.image}" alt="${item.name}" class="hq-image" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f1f5f9/78716c?text=Image+Not+Found';">
+                        <span class="stock-badge"><i class="fas fa-boxes mr-1"></i> ${item.qty}</span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-grow">
+                        <span class="text-[#D4A017] text-xs font-bold uppercase tracking-wider mb-1">${item.category}</span>
+                        <h3 class="text-lg sm:text-xl font-bold font-display mb-2 text-slate-900">${item.name}</h3>
+                        <p class="text-slate-500 text-sm mb-4 flex-grow">${item.desc}</p>
+                        <div class="flex items-center justify-between mt-auto">
+                            <p class="text-slate-900 font-bold text-base sm:text-lg">${item.price}</p>
+                            <a href="${itemInquiryLink}" target="_blank" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white text-sm px-4 py-2 rounded-full font-bold transition">
+                                <i class="fab fa-whatsapp mr-1"></i> Inquire
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            AOS.refresh();
+        }
+
+        // Render Manage Items in Admin
+        function renderManageItems() {
+            const items = getItems();
+            const manageDiv = document.getElementById('manageItems');
+            manageDiv.innerHTML = '';
+            
+            if(items.length === 0) {
+                manageDiv.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">No items added yet.</p>`;
+                return;
+            }
+
+            items.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <img src="${item.image}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0" onerror="this.onerror=null;this.src='https://placehold.co/100x100/f1f5f9/78716c?text=N/A';">
+                        <div class="overflow-hidden">
+                            <p class="font-semibold text-sm text-slate-800 truncate">${item.name}</p>
+                            <p class="text-xs text-slate-500">${item.price} • ${item.qty}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button onclick="editItem('${item.id}')" class="text-blue-500 hover:bg-blue-50 w-8 h-8 rounded-full flex items-center justify-center transition">
+                            <i class="fas fa-edit text-sm"></i>
+                        </button>
+                        <button onclick="deleteItem('${item.id}')" class="text-red-500 hover:bg-red-50 w-8 h-8 rounded-full flex items-center justify-center transition">
+                            <i class="fas fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                manageDiv.appendChild(div);
+            });
+        }
+
+        // Delete Item
+        function deleteItem(id) {
+            if(confirm("Are you sure you want to delete this item?")) {
+                let items = getItems();
+                items = items.filter(item => item.id !== id);
+                saveItems(items);
+                renderProducts(currentFilter);
+                renderCategories();
+                renderManageItems();
+                showToast("Product deleted successfully!");
+            }
+        }
+
+        // Edit Item Logic
+        function editItem(id) {
+            const items = getItems();
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('editingItemId').value = id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemDesc').value = item.desc;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('itemQty').value = item.qty;
+
+            document.getElementById('formTitle').innerText = "Edit Product";
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-save"></i> Update Product';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('itemImage').required = false;
+            
+            document.getElementById('addItemForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Cancel Edit
+        function cancelEdit() {
+            document.getElementById('addItemForm').reset();
+            document.getElementById('editingItemId').value = '';
+            document.getElementById('formTitle').innerText = "Add New Product";
+            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-plus"></i> Publish to Catalog';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('itemImage').required = true;
+        }
+
+        // Reset Catalog
+        function resetCatalog() {
+            if (confirm("Are you absolutely sure you want to delete ALL items? This cannot be undone.")) {
+                localStorage.removeItem('mahadevCatalog');
+                cancelEdit(); 
+                renderProducts('all');
+                renderCategories();
+                renderManageItems();
+                showToast("Catalog reset successfully!");
+            }
+        }
+
+        // Add/Edit Item Form Submission
+        document.getElementById('addItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editingItemId').value;
+            const name = document.getElementById('itemName').value;
+            const desc = document.getElementById('itemDesc').value;
+            const category = document.getElementById('itemCategory').value;
+            const price = document.getElementById('itemPrice').value;
+            const qty = document.getElementById('itemQty').value;
+            const imageFile = document.getElementById('itemImage').files[0];
+
+            let items = getItems();
+
+            if (id) {
+                // EDIT MODE
+                const index = items.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    items[index].name = name;
+                    items[index].desc = desc;
+                    items[index].category = category;
+                    items[index].price = price;
+                    items[index].qty = qty;
+
+                    if (imageFile) {
+                        const reader = new FileReader();
+                        reader.onloadend = function() {
+                            items[index].image = reader.result;
+                            saveItems(items);
+                            renderProducts(currentFilter);
+                            renderCategories();
+                            renderManageItems();
+                            showToast("Product updated with new image!");
+                            cancelEdit();
+                        }
+                        reader.readAsDataURL(imageFile);
+                    } else {
+                        saveItems(items);
+                        renderProducts(currentFilter);
+                        renderCategories();
+                        renderManageItems();
+                        showToast("Product details updated!");
+                        cancelEdit();
+                    }
+                }
+            } else {
+                // ADD MODE
+                if (!imageFile) {
+                    showToast("Please select an image for the product.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    const newItem = {
+                        id: 'item_' + Date.now(),
+                        name, desc, category, price, qty,
+                        image: reader.result
+                    };
+                    items.unshift(newItem);
+                    saveItems(items);
+                    
+                    cancelEdit(); 
+                    renderProducts(currentFilter);
+                    renderCategories();
+                    renderManageItems();
+                    
+                    showToast("Item published to catalog!");
+                    navigateTo('catalog');
+                }
+                reader.readAsDataURL(imageFile);
+            }
+        });
+
+        // =========================================
+        // UPI QR CODE AUTOMATION (Fixed Caching Issue)
+        // =========================================
+        function updateQrCode() {
+            const upiId = localStorage.getItem('mahadevUpi') || 'mahadev@upi';
+            const upiUrl = `upi://pay?pa=${upiId}&pn=Mahadev Kirana General Store&cu=INR`;
+            // Added &t=${Date.now()} to prevent the browser from caching the old QR code
+            const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUrl)}&t=${Date.now()}`;
+            
+            document.getElementById('paymentQrCode').src = qrSrc;
+            document.getElementById('upiDisplayText').innerText = upiId;
+            document.getElementById('currentUpiDisplay').innerText = upiId;
+            document.getElementById('upiInput').value = upiId;
+        }
+
+        function saveUpiId() {
+            const newUpiId = document.getElementById('upiInput').value.trim();
+            if (newUpiId === '') {
+                showToast("Please enter a valid UPI ID.");
+                return;
+            }
+            localStorage.setItem('mahadevUpi', newUpiId);
+            updateQrCode();
+            showToast("UPI ID updated! QR Code regenerated.");
+        }
+
+        // Initial Load
+        renderCategories();
+        renderProducts('all');
+        updateQrCode();
+    </script>
+</body>
+</html>
