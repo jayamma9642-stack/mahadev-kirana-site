@@ -360,6 +360,17 @@
                 <p class="text-xs text-slate-500">Current UPI: <span id="currentUpiDisplay" class="font-bold text-slate-800">Not Set</span></p>
             </div>
 
+            <!-- Cloud Sync Settings (Global Update) -->
+            <div class="pt-6 border-t border-slate-100 space-y-4">
+                <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-cloud-arrow-up text-blue-500"></i> Global Cloud Sync</h4>
+                <p class="text-xs text-slate-500">To make updates visible on ALL devices globally, enter your JSONBin details. (See setup instructions in chat)</p>
+                <div class="space-y-3">
+                    <input type="text" id="cloudBinId" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="JSONBin Bin ID">
+                    <input type="text" id="cloudApiKey" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-500 transition" placeholder="JSONBin X-Master-Key">
+                    <button onclick="saveCloudConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-link"></i> Enable Global Sync</button>
+                </div>
+            </div>
+
             <!-- Manage Live Items -->
             <div class="pt-6 border-t border-slate-100">
                 <h4 class="font-bold text-slate-800 mb-4">Manage Items (Edit / Delete)</h4>
@@ -441,17 +452,14 @@
                     </div>
                 </div>
                 
-                <!-- Floating Images Grid - Added justify-items-center and max-w-sm for perfect mobile centering -->
+                <!-- Floating Images Grid -->
                 <div class="mt-16 lg:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 w-full relative z-10 justify-items-center">
-                    <!-- Image 1: Shop Exterior Main -->
                     <div class="tilt-card shiny-wipe float-anim-1 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm">
                         <img src="https://z-cdn-media.chatglm.cn/files/2c54fbd6-09de-47b9-a931-14381b59e763.png?auth_key=1886210221-8b29dac6f6324125af77c99445740814-0-b7208f69fb855bbabde76904827cfc72" class="w-full h-full object-contain hq-image" alt="Mahadev Kirana Shop" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Shop+Exterior';">
                     </div>
-                    <!-- Image 2: Street View / Orange Building -->
                     <div class="tilt-card shiny-wipe float-anim-2 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm sm:mt-8">
                         <img src="https://z-cdn-media.chatglm.cn/files/bed99685-e44d-4b7b-8c2a-aa11628c7817.png?auth_key=1886210221-dedad3e32a934b88b92c90e28f7fdc26-0-e54d0df30f287f1cb41b1ef097a71300" class="w-full h-full object-contain hq-image" alt="Shop Street View" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Street+View';">
                     </div>
-                    <!-- Image 3: Cold Drink Fridge -->
                     <div class="tilt-card shiny-wipe float-anim-3 rounded-3xl overflow-hidden border-[4px] sm:border-[6px] border-white shadow-xl aspect-[4/3] bg-slate-100 w-full max-w-sm">
                         <img src="https://z-cdn-media.chatglm.cn/files/1786ed71-70ab-4aee-bfab-3c5694b0c59f.png?auth_key=1886210221-4aaa3264bba74e8089e1bdd1d623ceae-0-879929ae3fad3a8269d9bf773a6d250d" class="w-full h-full object-contain hq-image" alt="Cold Drinks Fridge" onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Cold+Drinks';">
                     </div>
@@ -479,7 +487,6 @@
                 <h2 class="text-3xl lg:text-4xl font-bold mb-2" data-aos="fade-up">Why Choose <span class="text-[#D4A017]">Us?</span></h2>
                 <p class="text-slate-500 mb-12" data-aos="fade-up" data-aos-delay="100">Serving our community with trust and quality for years.</p>
                 <div class="grid md:grid-cols-3 gap-8">
-                    <!-- Badge 1 -->
                     <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-[#D4A017] hover:shadow-[0_0_30px_rgba(212,160,23,0.3)] transition-all duration-300" data-aos="zoom-in">
                         <div class="relative z-10">
                             <div class="w-14 h-14 bg-[#D4A017] rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-tags"></i></div>
@@ -487,7 +494,6 @@
                             <p class="text-slate-500 text-sm">Check live prices on our website before you visit. No hidden charges, ever.</p>
                         </div>
                     </div>
-                    <!-- Badge 2 -->
                     <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-emerald-500 hover:shadow-[0_0_30px_rgba(5,150,105,0.3)] transition-all duration-300" data-aos="zoom-in" data-aos-delay="150">
                         <div class="relative z-10">
                             <div class="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-check-circle"></i></div>
@@ -495,7 +501,6 @@
                             <p class="text-slate-500 text-sm">Only genuine brands and quality staples. Freshness guaranteed on every shelf.</p>
                         </div>
                     </div>
-                    <!-- Badge 3 -->
                     <div class="shiny-wipe overflow-hidden p-8 bg-white/90 backdrop-blur-md rounded-3xl border border-slate-100 hover:border-slate-900 hover:shadow-[0_0_30px_rgba(28,25,23,0.3)] transition-all duration-300" data-aos="zoom-in" data-aos-delay="300">
                         <div class="relative z-10">
                             <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto mb-4"><i class="fas fa-headset"></i></div>
@@ -537,7 +542,6 @@
                     <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-slate-100 mb-6">
                         <div class="flex items-start gap-4">
                             <div class="w-12 h-12 bg-[#D4A017] rounded-xl flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-map-marker-alt text-xl"></i></div>
-                            <!-- Updated Shop Location Text -->
                             <div><h4 class="font-bold text-slate-800 mb-1">Shop Location</h4><p class="text-slate-500 text-sm">Aditya classes, branch 1st, near Sri Ram colony, Bhumihar colony, New Shastri Nagar, Muzaffarpur, Bihar 842001</p></div>
                         </div>
                     </div>
@@ -549,7 +553,6 @@
                     </div>
                 </div>
                 
-                <!-- Custom Location Card with User's Link -->
                 <a href="https://share.google/hyB5NX58zl0N5s3r5" target="_blank" class="rounded-3xl overflow-hidden shadow-2xl border-8 border-white h-[350px] sm:h-[450px] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-8 text-center group hover:scale-[1.02] transition" data-aos="fade-left">
                     <i class="fas fa-map-marked-alt text-6xl sm:text-7xl mb-6 group-hover:scale-110 transition"></i>
                     <h4 class="text-2xl sm:text-3xl font-bold mb-3 font-display">Get Directions</h4>
@@ -581,7 +584,6 @@
                         </div>
                         <p class="text-slate-500 mt-2 text-sm">Based on Google Reviews</p>
                     </div>
-                    <!-- Updated Google Review Link to working search link -->
                     <a href="https://www.google.com/maps/search/?api=1&query=Mahadev+Kirana+General+Store+Muzaffarpur+Bihar" target="_blank" class="bg-white border-2 border-slate-200 hover:border-[#D4A017] hover:bg-amber-50 text-slate-800 font-bold px-6 py-3 rounded-xl transition flex items-center gap-3 shadow-sm">
                         <i class="fab fa-google text-[#D4A017] text-xl"></i> Leave a Review on Google
                     </a>
@@ -723,6 +725,55 @@
         document.head.appendChild(styleSheet);
 
         // =========================================
+        // CLOUD SYNC CONFIGURATION (JSONBin.io)
+        // =========================================
+        const cloudConfig = JSON.parse(localStorage.getItem('cloudConfig')) || null;
+
+        async function fetchCloudData() {
+            if (!cloudConfig || !cloudConfig.binId || !cloudConfig.apiKey) return null;
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudConfig.binId}/latest`, {
+                    headers: { 'X-Master-Key': cloudConfig.apiKey }
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) {
+                console.error("Cloud fetch error:", e);
+                return null;
+            }
+        }
+
+        async function pushCloudData(data) {
+            if (!cloudConfig || !cloudConfig.binId || !cloudConfig.apiKey) return false;
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudConfig.binId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'X-Master-Key': cloudConfig.apiKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                return res.ok;
+            } catch (e) {
+                console.error("Cloud push error:", e);
+                return false;
+            }
+        }
+
+        function saveCloudConfig() {
+            const binId = document.getElementById('cloudBinId').value.trim();
+            const apiKey = document.getElementById('cloudApiKey').value.trim();
+            if (binId === '' || apiKey === '') {
+                showToast("Please enter both Bin ID and API Key.");
+                return;
+            }
+            localStorage.setItem('cloudConfig', JSON.stringify({ binId, apiKey }));
+            showToast("Cloud Sync Enabled! Reloading to fetch global data...");
+            setTimeout(() => location.reload(), 2000);
+        }
+
+        // =========================================
         // INVENTORY MANAGEMENT (50 Default Items)
         // =========================================
         const defaultItems = [
@@ -780,7 +831,7 @@
 
         let currentFilter = 'all';
 
-        function getItems() {
+        function getLocalItems() {
             try {
                 let storedItems = JSON.parse(localStorage.getItem('mahadevCatalog'));
                 if (!storedItems || storedItems.length === 0) {
@@ -793,17 +844,34 @@
             }
         }
 
-        function saveItems(items) {
-            try {
-                localStorage.setItem('mahadevCatalog', JSON.stringify(items));
-            } catch (e) {
-                showToast("Storage full! Please use smaller images.");
+        async function getItems() {
+            if (cloudConfig) {
+                const cloudData = await fetchCloudData();
+                if (cloudData && cloudData.record && cloudData.record.items) {
+                    localStorage.setItem('mahadevCatalog', JSON.stringify(cloudData.record.items));
+                    return cloudData.record.items;
+                } else {
+                    let localItems = getLocalItems();
+                    await pushCloudData({ items: localItems, upiId: localStorage.getItem('mahadevUpi') || 'mahadev@upi' });
+                    return localItems;
+                }
+            }
+            return getLocalItems();
+        }
+
+        async function saveItems(items) {
+            localStorage.setItem('mahadevCatalog', JSON.stringify(items));
+            if (cloudConfig) {
+                showToast("Syncing to cloud...");
+                const cloudData = await fetchCloudData();
+                const currentUpi = cloudData && cloudData.record && cloudData.record.upiId ? cloudData.record.upiId : (localStorage.getItem('mahadevUpi') || 'mahadev@upi');
+                await pushCloudData({ items: items, upiId: currentUpi });
             }
         }
 
         // Render Dynamic Categories
-        function renderCategories() {
-            const items = getItems();
+        async function renderCategories() {
+            const items = await getItems();
             const categories = ['all', ...new Set(items.map(item => item.category))];
             const filterContainer = document.getElementById('categoryFilters');
             filterContainer.innerHTML = '';
@@ -836,9 +904,9 @@
         }
 
         // Render Catalog
-        function renderProducts(filter = 'all') {
+        async function renderProducts(filter = 'all') {
             currentFilter = filter;
-            const items = getItems();
+            const items = await getItems();
             const grid = document.getElementById('productGrid');
             grid.innerHTML = '';
             
@@ -880,8 +948,8 @@
         }
 
         // Render Manage Items in Admin
-        function renderManageItems() {
-            const items = getItems();
+        async function renderManageItems() {
+            const items = await getItems();
             const manageDiv = document.getElementById('manageItems');
             manageDiv.innerHTML = '';
             
@@ -915,21 +983,21 @@
         }
 
         // Delete Item
-        function deleteItem(id) {
+        async function deleteItem(id) {
             if(confirm("Are you sure you want to delete this item?")) {
-                let items = getItems();
+                let items = await getItems();
                 items = items.filter(item => item.id !== id);
-                saveItems(items);
-                renderProducts(currentFilter);
-                renderCategories();
-                renderManageItems();
+                await saveItems(items);
+                await renderProducts(currentFilter);
+                await renderCategories();
+                await renderManageItems();
                 showToast("Product deleted successfully!");
             }
         }
 
         // Edit Item Logic
-        function editItem(id) {
-            const items = getItems();
+        async function editItem(id) {
+            const items = await getItems();
             const item = items.find(i => i.id === id);
             if (!item) return;
 
@@ -959,19 +1027,19 @@
         }
 
         // Reset Catalog
-        function resetCatalog() {
+        async function resetCatalog() {
             if (confirm("Are you absolutely sure you want to delete ALL items? This cannot be undone.")) {
                 localStorage.removeItem('mahadevCatalog');
                 cancelEdit(); 
-                renderProducts('all');
-                renderCategories();
-                renderManageItems();
+                await renderProducts('all');
+                await renderCategories();
+                await renderManageItems();
                 showToast("Catalog reset successfully!");
             }
         }
 
         // Add/Edit Item Form Submission
-        document.getElementById('addItemForm').addEventListener('submit', function(e) {
+        document.getElementById('addItemForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const id = document.getElementById('editingItemId').value;
             const name = document.getElementById('itemName').value;
@@ -981,10 +1049,9 @@
             const qty = document.getElementById('itemQty').value;
             const imageFile = document.getElementById('itemImage').files[0];
 
-            let items = getItems();
+            let items = await getItems();
 
             if (id) {
-                // EDIT MODE
                 const index = items.findIndex(i => i.id === id);
                 if (index !== -1) {
                     items[index].name = name;
@@ -995,45 +1062,44 @@
 
                     if (imageFile) {
                         const reader = new FileReader();
-                        reader.onloadend = function() {
+                        reader.onloadend = async function() {
                             items[index].image = reader.result;
-                            saveItems(items);
-                            renderProducts(currentFilter);
-                            renderCategories();
-                            renderManageItems();
+                            await saveItems(items);
+                            await renderProducts(currentFilter);
+                            await renderCategories();
+                            await renderManageItems();
                             showToast("Product updated with new image!");
                             cancelEdit();
                         }
                         reader.readAsDataURL(imageFile);
                     } else {
-                        saveItems(items);
-                        renderProducts(currentFilter);
-                        renderCategories();
-                        renderManageItems();
+                        await saveItems(items);
+                        await renderProducts(currentFilter);
+                        await renderCategories();
+                        await renderManageItems();
                         showToast("Product details updated!");
                         cancelEdit();
                     }
                 }
             } else {
-                // ADD MODE
                 if (!imageFile) {
                     showToast("Please select an image for the product.");
                     return;
                 }
                 const reader = new FileReader();
-                reader.onloadend = function() {
+                reader.onloadend = async function() {
                     const newItem = {
                         id: 'item_' + Date.now(),
                         name, desc, category, price, qty,
                         image: reader.result
                     };
                     items.unshift(newItem);
-                    saveItems(items);
+                    await saveItems(items);
                     
                     cancelEdit(); 
-                    renderProducts(currentFilter);
-                    renderCategories();
-                    renderManageItems();
+                    await renderProducts(currentFilter);
+                    await renderCategories();
+                    await renderManageItems();
                     
                     showToast("Item published to catalog!");
                     navigateTo('catalog');
@@ -1043,12 +1109,21 @@
         });
 
         // =========================================
-        // UPI QR CODE AUTOMATION (Fixed Caching Issue)
+        // UPI QR CODE AUTOMATION
         // =========================================
-        function updateQrCode() {
-            const upiId = localStorage.getItem('mahadevUpi') || 'mahadev@upi';
+        async function updateQrCode() {
+            let upiId = localStorage.getItem('mahadevUpi') || 'mahadev@upi';
+            if (cloudConfig) {
+                const cloudData = await fetchCloudData();
+                if (cloudData && cloudData.record && cloudData.record.upiId) {
+                    upiId = cloudData.record.upiId;
+                    localStorage.setItem('mahadevUpi', upiId);
+                } else {
+                    let localItems = getLocalItems();
+                    await pushCloudData({ items: localItems, upiId: upiId });
+                }
+            }
             const upiUrl = `upi://pay?pa=${upiId}&pn=Mahadev Kirana General Store&cu=INR`;
-            // Added &t=${Date.now()} to prevent the browser from caching the old QR code
             const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUrl)}&t=${Date.now()}`;
             
             document.getElementById('paymentQrCode').src = qrSrc;
@@ -1057,21 +1132,36 @@
             document.getElementById('upiInput').value = upiId;
         }
 
-        function saveUpiId() {
+        async function saveUpiId() {
             const newUpiId = document.getElementById('upiInput').value.trim();
             if (newUpiId === '') {
                 showToast("Please enter a valid UPI ID.");
                 return;
             }
             localStorage.setItem('mahadevUpi', newUpiId);
-            updateQrCode();
-            showToast("UPI ID updated! QR Code regenerated.");
+            if (cloudConfig) {
+                showToast("Syncing UPI to cloud...");
+                const items = await getItems();
+                await pushCloudData({ items: items, upiId: newUpiId });
+                showToast("UPI ID updated globally!");
+            } else {
+                showToast("UPI ID updated locally!");
+            }
+            await updateQrCode();
         }
 
         // Initial Load
-        renderCategories();
-        renderProducts('all');
-        updateQrCode();
+        async function init() {
+            if (cloudConfig) {
+                document.getElementById('cloudBinId').value = cloudConfig.binId;
+                document.getElementById('cloudApiKey').value = cloudConfig.apiKey;
+            }
+            await renderCategories();
+            await renderProducts('all');
+            await updateQrCode();
+            renderManageItems();
+        }
+        init();
     </script>
 </body>
 </html>
